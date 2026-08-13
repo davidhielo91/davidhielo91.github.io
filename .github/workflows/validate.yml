@@ -30,7 +30,7 @@ jobs:
         shell: powershell
         run: |
           $launcher = Get-Content -LiteralPath 'cid/index.html' -Raw
-          if ($launcher -notmatch 'davidhielo91/cid-fetcher-office-installer/v1\.0\.0/Scripts/Instalador-Online\.ps1') {
+          if ($launcher -notmatch 'davidhielo91/cid-fetcher-office-installer/v1\.0\.1/Scripts/Instalador-Online\.ps1') {
             throw 'Launcher does not target expected immutable engine.'
           }
           if ($launcher -notmatch '\$engineSha256 = ''[A-F0-9]{64}''') {
