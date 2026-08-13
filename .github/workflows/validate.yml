@@ -1,0 +1,38 @@
+name: Validate CID launcher
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Parse launcher
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'cid/index.html'),
+            [ref]$tokens,
+            [ref]$errors
+          )
+          if ($errors.Count) { $errors | Format-List; exit 1 }
+
+      - name: Validate immutable target
+        shell: powershell
+        run: |
+          $launcher = Get-Content -LiteralPath 'cid/index.html' -Raw
+          if ($launcher -notmatch 'davidhielo91/cid-fetcher-office-installer/v1\.0\.0/Scripts/Instalador-Online\.ps1') {
+            throw 'Launcher does not target expected immutable engine.'
+          }
+          if ($launcher -notmatch '\$engineSha256 = ''[A-F0-9]{64}''') {
+            throw 'Launcher does not contain a pinned SHA-256.'
+          }
